@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Display Masjid Al-Ikhlas</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:#111;width:100vw;height:100vh;overflow:hidden;}
+.screen{width:100vw;height:100vh;position:relative;display:flex;flex-direction:column;overflow:hidden;}
+.mosque-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1564769662533-4f00a87b4056?w=1920&q=80') center/cover no-repeat;z-index:0;transition:background-image 1s;}
+.mosque-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.65) 0%,rgba(0,0,0,0.22) 28%,rgba(0,0,0,0.04) 65%,transparent 80%);}
+
+/* TOP BAR */
+.top-bar{position:relative;z-index:10;display:flex;align-items:stretch;background:rgba(255,255,255,0.96);backdrop-filter:blur(28px);min-height:112px;box-shadow:0 4px 36px rgba(0,0,0,0.3);}
+.top-clock{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 28px;min-width:195px;border-right:2px solid rgba(0,0,0,0.07);}
+.top-clock .time{font-size:3.4rem;font-weight:900;color:#1a1a1a;line-height:1;letter-spacing:-2px;}
+.top-clock .seconds{font-size:1rem;font-weight:700;color:#c9821a;letter-spacing:1px;margin-top:2px;}
+.top-masjid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 20px;position:relative;border-right:2px solid rgba(0,0,0,0.07);}
+.ornament-line{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:flex-start;gap:5px;}
+.minaret{width:3px;height:18px;background:linear-gradient(to bottom,#c9821a,#e6a020);border-radius:2px;}
+.minaret.tall{height:28px;}
+/* NAMA MASJID BESAR */
+.masjid-name-text{font-size:2.7rem;font-weight:900;color:#1a1a1a;display:flex;align-items:center;gap:14px;margin-top:20px;letter-spacing:-1.5px;line-height:1;font-family:'Nunito',sans-serif;}
+.masjid-name-text .icon{font-size:2.3rem;}
+.masjid-address{font-size:0.82rem;color:#666;font-weight:600;margin-top:4px;letter-spacing:0.2px;}
+.top-date{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:10px 28px;min-width:230px;}
+.hijri-date{font-family:'Noto Serif',serif;font-size:1.2rem;font-weight:700;color:#1a1a1a;line-height:1.25;}
+.masehi-date{font-size:0.85rem;color:#666;font-weight:600;margin-top:3px;}
+.gps-badge{display:inline-flex;align-items:center;gap:4px;font-size:0.68rem;font-weight:700;color:#1a6b3c;margin-top:5px;background:rgba(26,107,60,0.1);padding:2px 8px;border-radius:50px;border:1px solid rgba(26,107,60,0.2);}
+
+/* TICKER */
+.ticker-strip{background:linear-gradient(90deg,#0f3d22,#1a6b3c,#0f3d22);color:#f0c94a;overflow:hidden;position:relative;z-index:10;cursor:pointer;user-select:none;}
+.ticker-strip:hover .ticker-admin-hint{opacity:1;}
+.ticker-admin-hint{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(90deg,transparent,rgba(0,50,15,0.97));display:flex;align-items:center;padding:0 16px 0 50px;font-size:0.7rem;font-weight:800;color:#f0c94a;letter-spacing:1px;opacity:0;transition:opacity 0.25s;z-index:5;pointer-events:none;white-space:nowrap;}
+.ticker-inner-wrap{padding:7px 0;overflow:hidden;}
+.ticker-track{display:flex;white-space:nowrap;animation:tickerScroll 50s linear infinite;}
+.ticker-track span{padding:0 50px;font-size:0.85rem;font-weight:700;letter-spacing:0.4px;}
+@keyframes tickerScroll{from{transform:translateX(100vw);}to{transform:translateX(-100%);}}
+.ticker-label{position:absolute;left:0;top:0;bottom:0;background:rgba(0,35,12,0.72);display:flex;align-items:center;padding:0 12px;font-size:0.68rem;font-weight:900;color:#f0c94a;letter-spacing:1.5px;text-transform:uppercase;z-index:4;border-right:1px solid rgba(240,201,74,0.3);white-space:nowrap;}
+
+/* MIDDLE */
+.middle-area{flex:1;position:relative;z-index:5;display:flex;flex-direction:column;justify-content:space-between;padding:14px 22px 12px;}
+.middle-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.mode-badge{display:flex;align-items:center;gap:7px;background:rgba(15,15,15,0.78);color:#fff;padding:7px 16px;border-radius:50px;font-size:0.82rem;font-weight:700;backdrop-filter:blur(10px);box-shadow:0 2px 14px rgba(0,0,0,0.4);}
+.haribesar-badge{background:linear-gradient(135deg,#d42b2b,#9e1515);color:#fff;padding:7px 20px;border-radius:8px;font-size:0.9rem;font-weight:800;box-shadow:0 4px 20px rgba(180,0,0,0.45);animation:pulseBadge 3s ease-in-out infinite;}
+@keyframes pulseBadge{0%,100%{box-shadow:0 4px 20px rgba(180,0,0,0.45);}50%{box-shadow:0 6px 32px rgba(180,0,0,0.75);}}
+
+/* ===== HADIST SLIDESHOW — pojok kiri bawah tengah, transparan, tidak ganggu background ===== */
+/* === HADIST SLIDESHOW — strip bawah, crossfade, transparan, tidak ganggu BG === */
+.hadist-slide-wrapper{
+  position:absolute;
+  bottom:108px; left:50%;
+  transform:translateX(-50%);
+  width:60%; max-width:720px;
+  z-index:15;
+  display:none;
+}
+.hadist-slide-wrapper.visible{display:block;}
+/* Container slide crossfade */
+.hadist-slides-inner{position:relative;min-height:80px;}
+.hadist-card{
+  background:rgba(5,18,9,0.60);
+  border-left:4px solid rgba(201,130,26,0.85);
+  border-radius:0 14px 14px 0;
+  padding:12px 20px 10px 16px;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 2px 20px rgba(0,0,0,0.35);
+  position:relative;overflow:hidden;
+  animation:hCardIn 0.7s ease;
+}
+@keyframes hCardIn{from{opacity:0;transform:translateX(12px);}to{opacity:1;transform:translateX(0);}}
+.hadist-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,#c9821a,transparent);opacity:0.6;}
+.h-ornament{font-size:1.2rem;color:rgba(240,201,74,0.5);position:absolute;right:12px;top:9px;}
+.h-arabic-slide{font-family:'Amiri',serif;font-size:1.18rem;color:rgba(250,230,160,0.95);text-align:right;line-height:1.75;direction:rtl;margin-bottom:5px;}
+.h-text-slide{font-size:0.77rem;font-weight:600;color:rgba(255,255,255,0.82);line-height:1.58;margin-bottom:4px;}
+.h-source-slide{font-size:0.64rem;font-weight:700;color:rgba(201,130,26,0.9);letter-spacing:0.5px;}
+.hadist-nav-bar{display:flex;align-items:center;gap:8px;margin-top:7px;}
+.h-progress-dots{display:flex;gap:4px;flex-shrink:0;}
+.h-pdot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.18);transition:all 0.4s;}
+.h-pdot.on{background:#c9821a;width:16px;border-radius:3px;}
+.h-timer-bar{flex:1;height:2px;background:rgba(255,255,255,0.10);border-radius:1px;overflow:hidden;}
+.h-timer-fill{height:100%;background:linear-gradient(90deg,rgba(201,130,26,0.8),rgba(240,201,74,0.9));border-radius:1px;width:0%;}
+.h-hint{font-size:0.57rem;color:rgba(255,255,255,0.22);font-weight:600;white-space:nowrap;flex-shrink:0;}
+
+/* Countdown */
+.countdown-display{display:flex;justify-content:center;}
+.countdown-pill{background:rgba(0,0,0,0.55);color:#fff;padding:7px 22px;border-radius:50px;font-size:0.85rem;font-weight:700;backdrop-filter:blur(12px);display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,0.1);}
+.countdown-pill .next-label{color:#f0c94a;font-size:0.95rem;}
+.countdown-pill .next-time{font-size:1.45rem;font-weight:900;color:#f0c94a;font-variant-numeric:tabular-nums;}
+.settings-btn{position:absolute;right:18px;bottom:14px;width:40px;height:40px;background:rgba(255,255,255,0.82);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;box-shadow:0 2px 12px rgba(0,0,0,0.25);backdrop-filter:blur(8px);transition:all 0.2s;z-index:20;}
+.settings-btn:hover{background:#fff;transform:scale(1.06);}
+.hadist-admin-btn{position:absolute;left:18px;bottom:14px;display:flex;align-items:center;gap:6px;background:rgba(6,22,10,0.75);color:#f0c94a;padding:6px 14px;border-radius:50px;font-size:0.72rem;font-weight:800;cursor:pointer;backdrop-filter:blur(8px);border:1px solid rgba(240,201,74,0.22);transition:all 0.2s;z-index:20;}
+.hadist-admin-btn:hover{background:rgba(6,22,10,0.95);border-color:rgba(240,201,74,0.5);}
+
+/* GPS status */
+.gps-status{position:absolute;right:18px;top:14px;display:flex;align-items:center;gap:5px;background:rgba(0,0,0,0.5);color:#fff;padding:4px 10px;border-radius:50px;font-size:0.65rem;font-weight:700;backdrop-filter:blur(8px);z-index:20;cursor:pointer;transition:all 0.2s;}
+.gps-status:hover{background:rgba(0,0,0,0.75);}
+.gps-dot{width:6px;height:6px;border-radius:50%;background:#aaa;flex-shrink:0;}
+.gps-dot.ok{background:#4ade80;box-shadow:0 0 6px #4ade80;}
+.gps-dot.loading{background:#f0c94a;animation:blink 1s ease-in-out infinite;}
+.gps-dot.err{background:#f87171;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* BOTTOM */
+.bottom-section{position:relative;z-index:10;background:rgba(255,255,255,0.94);backdrop-filter:blur(24px);box-shadow:0 -4px 32px rgba(0,0,0,0.22);overflow:hidden;}
+.slide-indicators{position:absolute;top:7px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:30;}
+.s-dot{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,0.18);transition:all 0.35s;cursor:pointer;}
+.s-dot.active{background:#c9821a;width:20px;border-radius:3px;}
+.slide-progress-bar{position:absolute;top:0;left:0;height:3px;background:linear-gradient(90deg,#e6a020,#c9821a);z-index:31;}
+.slides-wrapper{display:flex;transition:transform 0.65s cubic-bezier(0.4,0,0.2,1);will-change:transform;}
+.slide-panel{min-width:100%;display:flex;align-items:stretch;}
+.jadwal-row{display:flex;align-items:stretch;flex:1;min-height:96px;}
+.sholat-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;position:relative;transition:all 0.4s;}
+.sholat-item:not(:last-child)::after{content:'';position:absolute;right:0;top:18%;bottom:18%;width:1px;background:linear-gradient(to bottom,transparent,rgba(201,130,26,0.5),transparent);}
+.sep-orn{position:absolute;right:-1px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:2;}
+.sep-diamond{width:6px;height:6px;background:#c9821a;transform:rotate(45deg);}
+.sep-line{width:1.5px;height:16px;background:linear-gradient(to bottom,#c9821a,transparent);}
+.sep-line.top{background:linear-gradient(to top,#c9821a,transparent);}
+.sholat-item.active{background:linear-gradient(135deg,#e6a020,#c9821a);flex:1.35;}
+.sholat-item.active::after{display:none;}
+.sholat-item.passed .sholat-time{color:#bbb;}.sholat-item.passed .sholat-name{color:#aaa;}
+.sholat-name{font-size:0.8rem;font-weight:700;color:#444;letter-spacing:0.5px;margin-bottom:3px;}
+.sholat-time{font-size:1.75rem;font-weight:900;color:#1a1a1a;letter-spacing:-0.5px;line-height:1;}
+.sholat-item.active .sholat-name{color:rgba(255,255,255,0.88);}
+.sholat-item.active .sholat-time{color:#fff;font-size:2.1rem;}
+.sholat-countdown{font-size:0.78rem;font-weight:700;color:rgba(255,255,255,0.85);margin-top:3px;letter-spacing:1px;}
+.sholat-iqamah{font-size:0.65rem;font-weight:600;color:rgba(255,255,255,0.7);margin-top:1px;}
+.slide-spotlight{min-width:100%;display:flex;align-items:stretch;min-height:96px;}
+.spotlight-main{background:linear-gradient(135deg,#e6a020,#c9821a);flex:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 20px;position:relative;overflow:hidden;}
+.spotlight-main::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(255,255,255,0.18) 0%,transparent 65%);}
+.spot-label{font-size:0.68rem;font-weight:700;color:rgba(255,255,255,0.8);letter-spacing:3px;text-transform:uppercase;margin-bottom:2px;}
+.spot-name{font-size:1.5rem;font-weight:900;color:#fff;line-height:1;}
+.spot-time{font-size:3.2rem;font-weight:900;color:#fff;letter-spacing:-1px;line-height:1;text-shadow:0 2px 16px rgba(0,0,0,0.2);}
+.spot-countdown{font-size:0.9rem;font-weight:700;color:rgba(255,255,255,0.85);margin-top:4px;letter-spacing:2px;}
+.spotlight-others{flex:3;display:flex;align-items:stretch;}
+.spot-other-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 5px;position:relative;}
+.spot-other-item:not(:last-child)::after{content:'';position:absolute;right:0;top:20%;bottom:20%;width:1px;background:linear-gradient(to bottom,transparent,rgba(201,130,26,0.4),transparent);}
+.spot-other-item.passed .spot-o-time{color:#ccc;}.spot-other-item.passed .spot-o-name{color:#bbb;}
+.spot-o-name{font-size:0.72rem;font-weight:700;color:#555;margin-bottom:3px;}
+.spot-o-time{font-size:1.35rem;font-weight:900;color:#1a1a1a;}
+.spot-o-iqamah{font-size:0.6rem;color:#999;font-weight:600;margin-top:2px;}
+.slide-barcode{min-width:100%;display:flex;align-items:stretch;min-height:96px;}
+.barcode-left{background:linear-gradient(135deg,#0f3d22,#1a6b3c);min-width:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 16px;gap:4px;}
+.bc-title{font-size:0.76rem;font-weight:800;color:#f0c94a;letter-spacing:2px;text-transform:uppercase;}
+.bc-sub{font-size:0.66rem;color:rgba(255,255,255,0.62);font-weight:600;text-align:center;margin-top:2px;}
+.bc-ayat{font-family:'Amiri',serif;font-size:0.78rem;color:rgba(255,255,255,0.68);text-align:center;font-style:italic;margin-top:4px;}
+.barcode-qr-area{flex:1;display:flex;align-items:center;justify-content:center;gap:24px;padding:8px 22px;}
+.qr-slot{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+.qr-slot label{cursor:pointer;}
+.qr-img-wrap{width:72px;height:72px;border:2.5px dashed #c9821a;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fdfaf4;transition:all 0.2s;}
+.qr-img-wrap:hover{border-color:#e6a020;background:#fef6e0;transform:scale(1.04);}
+.qr-img-wrap img{width:100%;height:100%;object-fit:contain;display:none;}
+.qr-img-wrap img.loaded{display:block;}
+.qr-placeholder{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.qr-placeholder .qr-icon{font-size:1.6rem;}
+.qr-placeholder .qr-hint{font-size:0.55rem;color:#bbb;font-weight:700;text-align:center;}
+.qr-bank{font-size:0.72rem;font-weight:900;color:#1a1a1a;}
+.qr-no{font-size:0.65rem;color:#888;font-weight:600;}
+input[type=file].qr-input{display:none;}
+.barcode-rekening{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 20px;border-left:1px solid rgba(201,130,26,0.2);gap:5px;}
+.rek-title{font-size:0.68rem;font-weight:800;color:#c9821a;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.rek-item{display:flex;align-items:center;gap:9px;}
+.rek-bank-badge{font-size:0.6rem;font-weight:900;color:#fff;padding:2px 6px;border-radius:4px;white-space:nowrap;}
+.rek-bsi{background:#2d7d1a;}.rek-btn{background:#c0392b;}
+.rek-nomor{font-size:0.88rem;font-weight:800;color:#1a1a1a;letter-spacing:1px;font-variant-numeric:tabular-nums;}
+.rek-nama{font-size:0.65rem;color:#777;font-weight:600;}
+.bc-sep{width:1px;background:linear-gradient(to bottom,transparent,#c9821a 40%,#c9821a 60%,transparent);align-self:stretch;}
+
+/* ANIMASI */
+.top-bar{animation:fadeDown 0.5s ease 0.1s both;}
+.ticker-strip{animation:fadeDown 0.5s ease 0.2s both;}
+.bottom-section{animation:fadeUp 0.6s ease 0.3s both;}
+.middle-area{animation:fadeIn 0.8s ease 0.4s both;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* ===== ADMIN PANEL ===== */
+.admin-overlay{position:fixed;inset:0;z-index:2000;background:rgba(3,14,7,0.82);display:none;align-items:flex-start;justify-content:center;backdrop-filter:blur(6px);padding-top:44px;overflow-y:auto;}
+.admin-overlay.show{display:flex;}
+.admin-panel{background:#fff;border-radius:22px;width:800px;max-width:96vw;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.55);animation:panelSlide 0.38s cubic-bezier(0.34,1.56,0.64,1);overflow:hidden;margin-bottom:40px;}
+@keyframes panelSlide{from{transform:translateY(-28px) scale(0.96);opacity:0;}to{transform:translateY(0) scale(1);opacity:1;}}
+.admin-header{background:linear-gradient(135deg,#081a0e,#1a6b3c);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.admin-header-left{display:flex;align-items:center;gap:14px;}
+.admin-logo{width:40px;height:40px;background:rgba(240,201,74,0.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:1px solid rgba(240,201,74,0.3);}
+.admin-title{font-size:1.05rem;font-weight:900;color:#f0c94a;}
+.admin-subtitle{font-size:0.7rem;color:rgba(255,255,255,0.5);margin-top:1px;}
+.live-badge{background:rgba(240,201,74,0.2);color:#f0c94a;font-size:0.58rem;font-weight:900;padding:2px 8px;border-radius:50px;border:1px solid rgba(240,201,74,0.35);letter-spacing:1.5px;margin-left:6px;vertical-align:middle;}
+.admin-close{width:34px;height:34px;background:rgba(255,255,255,0.12);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;color:rgba(255,255,255,0.8);border:none;transition:all 0.2s;font-family:'Nunito',sans-serif;}
+.admin-close:hover{background:rgba(255,255,255,0.25);}
+.admin-tabs{display:flex;border-bottom:2px solid #f0f0f0;flex-shrink:0;background:#fafafa;overflow-x:auto;}
+.admin-tab{padding:11px 18px;font-size:0.8rem;font-weight:700;color:#999;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.2s;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;}
+.admin-tab:hover{color:#1a6b3c;}
+.admin-tab.active{color:#1a6b3c;border-bottom-color:#1a6b3c;background:#fff;}
+.admin-body{padding:18px 22px;display:none;max-height:68vh;overflow-y:auto;}
+.admin-body.active-tab{display:block;}
+.section-title{font-size:0.7rem;font-weight:800;color:#bbb;letter-spacing:1.5px;text-transform:uppercase;margin:16px 0 10px;border-bottom:1px solid #f0f0f0;padding-bottom:5px;}
+.section-title:first-child{margin-top:0;}
+/* ticker list */
+.ticker-list{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.ticker-item{display:flex;align-items:center;gap:9px;padding:9px 13px;background:#f8f8f8;border-radius:10px;border:1.5px solid #eee;transition:all 0.2s;cursor:grab;}
+.ticker-item:hover{border-color:#c9821a;background:#fffbf5;}
+.ticker-item.inactive{opacity:0.42;}
+.ti-drag{color:#ccc;font-size:1rem;flex-shrink:0;}
+.ti-toggle{width:34px;height:19px;background:#ddd;border-radius:10px;position:relative;cursor:pointer;flex-shrink:0;transition:background 0.25s;border:none;}
+.ti-toggle.on{background:#1a6b3c;}
+.ti-toggle::after{content:'';position:absolute;width:13px;height:13px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform 0.25s;}
+.ti-toggle.on::after{transform:translateX(15px);}
+.ti-text{flex:1;font-size:0.86rem;font-weight:600;color:#333;line-height:1.4;word-break:break-word;}
+.ti-emoji{font-size:0.95rem;margin-right:2px;}
+.ti-actions{display:flex;gap:5px;flex-shrink:0;}
+.ti-btn{width:28px;height:28px;border-radius:7px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.8rem;transition:all 0.15s;}
+.ti-btn.edit{background:#fff3e0;color:#c9821a;}.ti-btn.edit:hover{background:#ffd580;}
+.ti-btn.del{background:#ffeaea;color:#c0392b;}.ti-btn.del:hover{background:#ffb3b3;}
+.add-box{background:linear-gradient(135deg,rgba(26,107,60,0.05),rgba(201,130,26,0.05));border:2px dashed #c9821a;border-radius:12px;padding:14px;}
+.add-box-title{font-size:0.76rem;font-weight:800;color:#666;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.emoji-bar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;}
+.emoji-btn{width:30px;height:30px;border:2px solid #eee;border-radius:7px;background:#fff;cursor:pointer;font-size:0.95rem;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.emoji-btn:hover,.emoji-btn.selected{border-color:#c9821a;background:#fff8e0;transform:scale(1.08);}
+.add-row{display:flex;gap:8px;align-items:flex-start;}
+.add-input{flex:1;padding:9px 12px;border:2px solid #e0e0e0;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:600;outline:none;transition:border-color 0.2s;resize:none;}
+.add-input:focus{border-color:#1a6b3c;}
+.btn-add{padding:9px 16px;background:linear-gradient(135deg,#1a6b3c,#2d9e5f);color:#fff;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.86rem;font-weight:800;cursor:pointer;white-space:nowrap;}
+.btn-add:hover{transform:translateY(-1px);}
+.add-hint{font-size:0.68rem;color:#bbb;font-weight:600;margin-top:6px;}
+/* settings rows */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f5f5f5;gap:16px;}
+.setting-row:last-child{border-bottom:none;}
+.setting-label{font-size:0.88rem;font-weight:700;color:#333;}
+.setting-desc{font-size:0.72rem;color:#aaa;margin-top:1px;}
+.speed-slider{width:130px;accent-color:#1a6b3c;}
+.color-opts{display:flex;gap:7px;}
+.color-opt{width:30px;height:30px;border-radius:8px;cursor:pointer;border:3px solid transparent;transition:all 0.2s;}
+.color-opt.selected{border-color:#fff;box-shadow:0 0 0 2px #1a1a1a;transform:scale(1.1);}
+.size-opts{display:flex;gap:5px;}
+.size-btn{padding:5px 11px;border:2px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.78rem;font-weight:700;transition:all 0.15s;color:#666;}
+.size-btn.selected,.size-btn:hover{border-color:#1a6b3c;background:#e8f5ee;color:#1a6b3c;}
+.toggle-sw{width:42px;height:23px;background:#ddd;border-radius:12px;position:relative;cursor:pointer;transition:background 0.25s;flex-shrink:0;border:none;}
+.toggle-sw.on{background:#1a6b3c;}
+.toggle-sw::after{content:'';position:absolute;width:17px;height:17px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform 0.25s;}
+.toggle-sw.on::after{transform:translateX(19px);}
+/* hadist list */
+.hadist-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.hadist-item{background:#f9f9f9;border:1.5px solid #eee;border-radius:12px;padding:12px 14px;transition:all 0.2s;}
+.hadist-item:hover{border-color:#1a6b3c;background:#f2fbf5;}
+.hadist-item.inactive{opacity:0.42;}
+.h-header{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.h-badge{font-size:0.62rem;font-weight:800;padding:2px 8px;border-radius:4px;color:#fff;}
+.h-badge.normal{background:#1a6b3c;}.h-badge.featured{background:linear-gradient(135deg,#c9821a,#e6a020);}
+.h-source{font-size:0.72rem;font-weight:700;color:#c9821a;flex:1;}
+.h-toggle{width:32px;height:18px;background:#ddd;border-radius:9px;position:relative;cursor:pointer;flex-shrink:0;transition:background 0.25s;border:none;}
+.h-toggle.on{background:#1a6b3c;}
+.h-toggle::after{content:'';position:absolute;width:12px;height:12px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform 0.25s;}
+.h-toggle.on::after{transform:translateX(14px);}
+.h-arabic-adm{font-family:'Amiri',serif;font-size:0.95rem;color:#1a1a1a;text-align:right;line-height:1.7;direction:rtl;margin-bottom:4px;}
+.h-text-adm{font-size:0.8rem;color:#555;line-height:1.55;font-weight:600;}
+.h-actions{display:flex;gap:5px;margin-top:8px;justify-content:flex-end;}
+.hadist-add-box{background:linear-gradient(135deg,rgba(26,107,60,0.06),rgba(15,61,34,0.09));border:2px dashed #1a6b3c;border-radius:12px;padding:14px;}
+.hf-label{font-size:0.7rem;font-weight:800;color:#777;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:4px;display:block;}
+.hf-input{width:100%;padding:8px 11px;border:2px solid #e0e0e0;border-radius:9px;font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:600;outline:none;transition:border-color 0.2s;margin-bottom:8px;}
+.hf-input:focus{border-color:#1a6b3c;}
+.hf-textarea{width:100%;padding:8px 11px;border:2px solid #e0e0e0;border-radius:9px;font-family:'Amiri',serif;font-size:1rem;outline:none;resize:vertical;min-height:56px;transition:border-color 0.2s;direction:rtl;margin-bottom:8px;}
+.hf-textarea:focus{border-color:#1a6b3c;}
+.hf-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+/* masjid fields */
+.m-field{margin-bottom:11px;}
+.m-field label{display:block;font-size:0.7rem;font-weight:700;color:#888;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:3px;}
+.m-field input,.m-field select{width:100%;padding:8px 11px;border:2px solid #e8e8e8;border-radius:9px;font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:600;outline:none;transition:border-color 0.2s;}
+.m-field input:focus{border-color:#1a6b3c;}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+/* jadwal API section */
+.jadwal-api-box{background:linear-gradient(135deg,rgba(26,107,60,0.06),rgba(14,48,24,0.08));border:1.5px solid rgba(26,107,60,0.2);border-radius:12px;padding:14px;margin-bottom:16px;}
+.jadwal-api-box h4{font-size:0.78rem;font-weight:800;color:#1a6b3c;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.jadwal-status{font-size:0.75rem;font-weight:700;padding:4px 10px;border-radius:6px;display:inline-flex;align-items:center;gap:5px;margin-bottom:10px;}
+.jadwal-status.ok{background:#dcfce7;color:#16a34a;}
+.jadwal-status.loading{background:#fef9c3;color:#a16207;}
+.jadwal-status.err{background:#fee2e2;color:#dc2626;}
+.btn-fetch{padding:8px 16px;background:linear-gradient(135deg,#1a6b3c,#2d9e5f);color:#fff;border:none;border-radius:9px;font-family:'Nunito',sans-serif;font-size:0.84rem;font-weight:800;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-fetch:hover{transform:translateY(-1px);}
+.btn-fetch:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+/* preview */
+.preview-box{background:linear-gradient(90deg,#0f3d22,#1a6b3c,#0f3d22);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.preview-ticker{padding:9px 0;overflow:hidden;}
+.preview-track{display:flex;white-space:nowrap;animation:tickerScroll 20s linear infinite;}
+.preview-track span{padding:0 36px;font-size:0.88rem;font-weight:700;color:#f0c94a;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stat-card{background:#f8f8f8;border-radius:10px;padding:12px 14px;}
+.stat-card .sc-val{font-size:1.5rem;font-weight:900;color:#1a1a1a;}
+.stat-card .sc-lbl{font-size:0.68rem;color:#aaa;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-top:1px;}
+/* footer */
+.admin-footer{padding:12px 22px;border-top:2px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;background:#fafafa;}
+.footer-info{font-size:0.75rem;color:#aaa;font-weight:600;}
+.footer-btns{display:flex;gap:7px;}
+.btn-apply{padding:9px 20px;background:linear-gradient(135deg,#1a6b3c,#2d9e5f);color:#fff;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:800;cursor:pointer;transition:all 0.2s;}
+.btn-apply:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,107,60,0.35);}
+.btn-secondary{padding:9px 14px;background:#f0f0f0;color:#666;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.86rem;font-weight:700;cursor:pointer;}
+.btn-secondary:hover{background:#e0e0e0;}
+/* edit modal */
+.edit-modal{position:fixed;inset:0;z-index:3500;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;backdrop-filter:blur(5px);}
+.edit-modal.show{display:flex;}
+.edit-box{background:#fff;border-radius:18px;padding:22px;width:500px;max-width:94vw;max-height:90vh;overflow-y:auto;box-shadow:0 16px 50px rgba(0,0,0,0.4);animation:panelSlide 0.25s ease;}
+.edit-box h3{font-size:1rem;font-weight:900;color:#1a1a1a;margin-bottom:14px;}
+/* quick settings */
+.modal-overlay{position:fixed;inset:0;z-index:1800;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.show{display:flex;}
+.modal-box{background:#fff;border-radius:20px;padding:24px;width:500px;max-width:92vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.4);animation:panelSlide 0.3s ease;}
+.modal-title{font-size:1.15rem;font-weight:900;color:#1a1a1a;margin-bottom:14px;}
+.modal-section{font-size:0.7rem;font-weight:800;color:#bbb;letter-spacing:1.5px;text-transform:uppercase;margin:14px 0 8px;border-bottom:1px solid #f0f0f0;padding-bottom:5px;}
+.modal-field{margin-bottom:10px;}
+.modal-field label{display:block;font-size:0.7rem;font-weight:700;color:#888;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:3px;}
+.modal-field input{width:100%;padding:8px 11px;border:2px solid #e8e8e8;border-radius:9px;font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:600;outline:none;transition:border-color 0.2s;}
+.modal-field input:focus{border-color:#c9821a;}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.modal-actions{display:flex;gap:8px;margin-top:14px;}
+.btn-save{flex:1;padding:10px;background:linear-gradient(135deg,#1a6b3c,#2d9e5f);color:#fff;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:800;cursor:pointer;}
+.btn-cancel{padding:10px 16px;background:#f2f2f2;color:#666;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:700;cursor:pointer;}
+/* toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(60px);background:#1a1a1a;color:#fff;padding:10px 22px;border-radius:50px;font-size:0.84rem;font-weight:700;z-index:9999;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.4);transition:transform 0.38s cubic-bezier(0.34,1.56,0.64,1),opacity 0.35s;opacity:0;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:#f5f5f5;}
+::-webkit-scrollbar-thumb{background:#c9821a;border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="mosque-bg" id="mosque-bg"></div>
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-clock"><div class="time" id="top-time">--:--</div><div class="seconds" id="top-sec">--</div></div>
+    <div class="top-masjid">
+      <div class="ornament-line"><div class="minaret"></div><div class="minaret tall"></div><div class="minaret"></div></div>
+      <div class="masjid-name-text"><span class="icon">🕌</span><span id="nama-masjid">Masjid Al-Ikhlas</span></div>
+      <div class="masjid-address" id="alamat-masjid">Jl. Masjid Raya No. 12, Pasarkemis, Kab. Tangerang</div>
+    </div>
+    <div class="top-date">
+      <div class="hijri-date" id="hijri-date">—</div>
+      <div class="masehi-date" id="masehi-date">—</div>
+      <div class="gps-badge" id="gps-loc-badge">📍 Mendeteksi lokasi...</div>
+    </div>
+  </div>
+  <!-- TICKER -->
+  <div class="ticker-strip" id="ticker-strip" onclick="openAdmin('ticker')">
+    <div class="ticker-label">📢 INFO</div>
+    <div class="ticker-inner-wrap"><div class="ticker-track" id="ticker-track"><span>Memuat...</span></div></div>
+    <div class="ticker-admin-hint">✏️ KLIK UNTUK KELOLA RUNNING TEXT</div>
+  </div>
+  <!-- MIDDLE -->
+  <div class="middle-area">
+    <div class="middle-top">
+      <div class="mode-badge">🔊 Mode Muadzin</div>
+      <div class="haribesar-badge" id="haribesar-text">…</div>
+    </div>
+    <!-- HADIST SLIDESHOW -->
+    <div class="hadist-slide-wrapper" id="hadist-wrapper">
+      <!-- slides injected by JS -->
+    </div>
+    <div class="countdown-display">
+      <div class="countdown-pill"><span>Menuju</span><span class="next-label" id="next-name">—</span><span class="next-time" id="countdown-main">--:--:--</span></div>
+    </div>
+    <div class="hadist-admin-btn" onclick="openAdmin('hadist')">📖 Kelola Hadist</div>
+    <div class="gps-status" id="gps-status" onclick="fetchJadwalGPS()" title="Klik untuk ambil jadwal sholat berdasarkan GPS">
+      <div class="gps-dot loading" id="gps-dot"></div>
+      <span id="gps-text">Mendeteksi GPS...</span>
+    </div>
+    <div class="settings-btn" onclick="openSettingsModal()">⚙️</div>
+  </div>
+  <!-- BOTTOM SLIDESHOW -->
+  <div class="bottom-section">
+    <div class="slide-progress-bar" id="slide-progress"></div>
+    <div class="slide-indicators">
+      <div class="s-dot active" id="dot-0" onclick="goToSlide(0,true)"></div>
+      <div class="s-dot" id="dot-1" onclick="goToSlide(1,true)"></div>
+      <div class="s-dot" id="dot-2" onclick="goToSlide(2,true)"></div>
+    </div>
+    <div class="slides-wrapper" id="slides-wrapper">
+      <div class="slide-panel"><div class="jadwal-row" id="jadwal-row"></div></div>
+      <div class="slide-panel"><div class="slide-spotlight" id="slide-spotlight"></div></div>
+      <div class="slide-panel">
+        <div class="slide-barcode">
+          <div class="barcode-left"><div class="bc-title">💚 Donasi &amp; Infaq</div><div class="bc-sub">Scan QR atau transfer ke rekening</div><div class="bc-ayat">"Barangsiapa membangun masjid,<br>Allah bangunkan rumah di surga"</div></div>
+          <div class="barcode-qr-area">
+            <div class="qr-slot"><label for="qr1"><div class="qr-img-wrap"><img id="qr-img-1" alt="QRIS"><div class="qr-placeholder" id="qr-ph-1"><span class="qr-icon">📲</span><span class="qr-hint">KLIK UPLOAD<br>QRIS</span></div></div></label><input type="file" class="qr-input" id="qr1" accept="image/*" onchange="loadQR(this,'qr-img-1','qr-ph-1')"><div class="qr-bank">QRIS</div><div class="qr-no">Semua e-wallet</div></div>
+            <div class="bc-sep"></div>
+            <div class="qr-slot"><label for="qr2"><div class="qr-img-wrap"><img id="qr-img-2" alt="BSI"><div class="qr-placeholder" id="qr-ph-2"><span class="qr-icon">🏦</span><span class="qr-hint">KLIK UPLOAD<br>BSI</span></div></div></label><input type="file" class="qr-input" id="qr2" accept="image/*" onchange="loadQR(this,'qr-img-2','qr-ph-2')"><div class="qr-bank">Bank BSI</div><div class="qr-no">Transfer / VA</div></div>
+            <div class="bc-sep"></div>
+            <div class="qr-slot"><label for="qr3"><div class="qr-img-wrap"><img id="qr-img-3" alt=""><div class="qr-placeholder" id="qr-ph-3"><span class="qr-icon">➕</span><span class="qr-hint">KLIK UPLOAD<br>LAINNYA</span></div></div></label><input type="file" class="qr-input" id="qr3" accept="image/*" onchange="loadQR(this,'qr-img-3','qr-ph-3')"><div class="qr-bank" id="qr-label-3">Lainnya</div><div class="qr-no">Custom</div></div>
+          </div>
+          <div class="bc-sep"></div>
+          <div class="barcode-rekening"><div class="rek-title">📋 Rekening</div><div class="rek-item"><span class="rek-bank-badge rek-bsi">BSI</span><div><div class="rek-nomor" id="rek-bsi-no">7123 4567 89</div><div class="rek-nama" id="rek-bsi-nm">Masjid Al-Ikhlas</div></div></div><div class="rek-item"><span class="rek-bank-badge rek-btn">BTN</span><div><div class="rek-nomor" id="rek-btn-no">00125-01-5678-9</div><div class="rek-nama" id="rek-btn-nm">Masjid Al-Ikhlas</div></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-overlay" id="admin-overlay">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <div class="admin-header-left">
+        <div class="admin-logo">🛠️</div>
+        <div><div class="admin-title">Admin Display Masjid <span class="live-badge">LIVE</span></div><div class="admin-subtitle">Kelola Running Text, Hadist, Jadwal Sholat &amp; Info Masjid</div></div>
+      </div>
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+    </div>
+    <div class="admin-tabs">
+      <div class="admin-tab active" id="tab-ticker" onclick="switchTab('ticker')">📢 Running Text</div>
+      <div class="admin-tab" id="tab-hadist" onclick="switchTab('hadist')">📖 Hadist</div>
+      <div class="admin-tab" id="tab-jadwal" onclick="switchTab('jadwal')">🕐 Jadwal Sholat</div>
+      <div class="admin-tab" id="tab-tickersetting" onclick="switchTab('tickersetting')">⚙️ Gaya Ticker</div>
+      <div class="admin-tab" id="tab-masjid" onclick="switchTab('masjid')">🕌 Info Masjid</div>
+    </div>
+
+    <!-- TAB TICKER -->
+    <div class="admin-body active-tab" id="body-ticker">
+      <div class="section-title">📋 Daftar Teks Berjalan</div>
+      <div id="ticker-list" class="ticker-list"></div>
+      <div class="add-box">
+        <div class="add-box-title">✚ Tambah Teks Baru</div>
+        <div style="font-size:0.68rem;font-weight:700;color:#aaa;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Pilih Emoji</div>
+        <div class="emoji-bar" id="ticker-emoji-bar">
+          <button class="emoji-btn" onclick="pickEmoji(this,'🕌')">🕌</button><button class="emoji-btn" onclick="pickEmoji(this,'📢')">📢</button><button class="emoji-btn" onclick="pickEmoji(this,'💚')">💚</button><button class="emoji-btn" onclick="pickEmoji(this,'📖')">📖</button><button class="emoji-btn" onclick="pickEmoji(this,'☪️')">☪️</button><button class="emoji-btn" onclick="pickEmoji(this,'🌙')">🌙</button><button class="emoji-btn" onclick="pickEmoji(this,'⭐')">⭐</button><button class="emoji-btn" onclick="pickEmoji(this,'🤲')">🤲</button><button class="emoji-btn" onclick="pickEmoji(this,'📅')">📅</button><button class="emoji-btn" onclick="pickEmoji(this,'🎉')">🎉</button><button class="emoji-btn" onclick="pickEmoji(this,'🏗')">🏗</button><button class="emoji-btn" onclick="pickEmoji(this,'💡')">💡</button>
+          <button class="emoji-btn" onclick="pickEmoji(this,null)" style="font-size:0.62rem;color:#ccc;">✕</button>
+        </div>
+        <div class="add-row">
+          <textarea class="add-input" id="new-ticker-text" rows="2" placeholder="Ketik pengumuman, info kajian, pesan penting..."></textarea>
+          <button class="btn-add" onclick="addTickerItem()">+ Tambah</button>
+        </div>
+        <div class="add-hint">Toggle aktif/nonaktif langsung tampil di layar secara real-time.</div>
+      </div>
+    </div>
+
+    <!-- TAB HADIST -->
+    <div class="admin-body" id="body-hadist">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div class="section-title" style="margin:0;border:0;padding:0;">📖 Daftar Hadist</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:#555;cursor:pointer;">
+            <input type="checkbox" id="hadist-visible-toggle" onchange="toggleHadistPanel(this)" style="accent-color:#1a6b3c;width:14px;height:14px;"> Tampilkan di layar
+          </label>
+          <select id="hadist-rotate" onchange="setHadistRotate(this.value)" style="padding:5px 10px;border:2px solid #e0e0e0;border-radius:8px;font-family:'Nunito',sans-serif;font-size:0.78rem;font-weight:700;outline:none;">
+            <option value="15">Auto 15 detik</option>
+            <option value="30">Auto 30 detik</option>
+            <option value="60" selected>Auto 1 menit</option>
+            <option value="120">Auto 2 menit</option>
+            <option value="0">Manual</option>
+          </select>
+        </div>
+      </div>
+      <div id="hadist-list" class="hadist-list"></div>
+      <div class="hadist-add-box">
+        <div class="add-box-title" style="font-size:0.76rem;font-weight:800;color:#1a6b3c;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;">✚ Tambah Hadist Baru</div>
+        <label class="hf-label">Teks Arab (opsional)</label>
+        <textarea class="hf-textarea" id="new-h-arabic" placeholder="اكتب الحديث..." rows="2"></textarea>
+        <label class="hf-label">Terjemahan / Isi Hadist *</label>
+        <textarea class="hf-input" id="new-h-text" style="resize:vertical;min-height:64px;font-family:'Nunito',sans-serif;" placeholder="Dari Abu Hurairah ra., Rasulullah SAW bersabda..." rows="3"></textarea>
+        <div class="hf-row">
+          <div><label class="hf-label">Sumber</label><input type="text" class="hf-input" id="new-h-source" placeholder="HR. Bukhari No. 1"></div>
+          <div><label class="hf-label">Kategori</label><select class="hf-input" id="new-h-cat" style="font-family:'Nunito',sans-serif;font-weight:600;"><option value="normal">Reguler</option><option value="featured">Unggulan ⭐</option></select></div>
+        </div>
+        <button class="btn-add" style="width:100%;padding:10px;" onclick="addHadistItem()">+ Tambah Hadist</button>
+      </div>
+    </div>
+
+    <!-- TAB JADWAL SHOLAT -->
+    <div class="admin-body" id="body-jadwal">
+      <div class="jadwal-api-box">
+        <h4>📡 Ambil Jadwal Sholat Otomatis</h4>
+        <div id="jadwal-api-status" class="jadwal-status loading">⏳ Belum diambil</div>
+        <div style="margin-bottom:10px;font-size:0.78rem;color:#555;font-weight:600;line-height:1.5;">
+          Jadwal sholat diambil dari <strong>API Kementerian Agama RI (MyQuran)</strong> berdasarkan koordinat GPS perangkat.<br>
+          Tekan tombol di bawah untuk deteksi lokasi &amp; ambil jadwal hari ini.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn-fetch" id="btn-gps-fetch" onclick="fetchJadwalGPS()">📍 Deteksi GPS &amp; Ambil Jadwal</button>
+          <button class="btn-fetch" style="background:linear-gradient(135deg,#0e6eaf,#1e90d8);" onclick="openManualCityModal()">🏙️ Pilih Kota Manual</button>
+        </div>
+        <div id="gps-coord-info" style="font-size:0.7rem;color:#aaa;font-weight:600;margin-top:8px;"></div>
+      </div>
+      <div class="section-title">✏️ Edit Manual Jadwal Sholat</div>
+      <div class="m-grid" style="margin-bottom:14px;">
+        <div class="m-field" style="margin:0"><label>Imsak</label><input type="time" id="adm-imsak"></div>
+        <div class="m-field" style="margin:0"><label>Subuh</label><input type="time" id="adm-subuh"></div>
+        <div class="m-field" style="margin:0"><label>Syuruq</label><input type="time" id="adm-syuruq"></div>
+        <div class="m-field" style="margin:0"><label>Dzuhur</label><input type="time" id="adm-dzuhur"></div>
+        <div class="m-field" style="margin:0"><label>Ashar</label><input type="time" id="adm-ashar"></div>
+        <div class="m-field" style="margin:0"><label>Maghrib</label><input type="time" id="adm-maghrib"></div>
+        <div class="m-field" style="margin:0"><label>Isya'</label><input type="time" id="adm-isya"></div>
+      </div>
+      <div class="section-title">🕌 Waktu Iqamah</div>
+      <div class="m-grid">
+        <div class="m-field" style="margin:0"><label>Iqamah Subuh</label><input type="time" id="adm-iq-subuh"></div>
+        <div class="m-field" style="margin:0"><label>Iqamah Dzuhur</label><input type="time" id="adm-iq-dzuhur"></div>
+        <div class="m-field" style="margin:0"><label>Iqamah Ashar</label><input type="time" id="adm-iq-ashar"></div>
+        <div class="m-field" style="margin:0"><label>Iqamah Maghrib</label><input type="time" id="adm-iq-maghrib"></div>
+        <div class="m-field" style="margin:0"><label>Iqamah Isya'</label><input type="time" id="adm-iq-isya"></div>
+      </div>
+    </div>
+
+    <!-- TAB GAYA TICKER -->
+    <div class="admin-body" id="body-tickersetting">
+      <div class="section-title">🎨 Tampilan Running Text</div>
+      <div class="setting-row">
+        <div><div class="setting-label">⏱ Kecepatan Scroll</div><div class="setting-desc">Geser untuk atur kecepatan berjalan</div></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:0.7rem;color:#ccc;">🐢</span>
+          <input type="range" class="speed-slider" id="ticker-speed" min="20" max="80" value="50" oninput="setSpeed(this.value)">
+          <span style="font-size:0.7rem;color:#ccc;">🐇</span>
+          <span style="font-size:0.8rem;font-weight:800;color:#1a6b3c;min-width:26px;" id="speed-label">50</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">🎨 Warna Latar</div><div class="setting-desc">Tema warna running text</div></div>
+        <div class="color-opts">
+          <div class="color-opt selected" data-color="hijau" style="background:linear-gradient(135deg,#0f3d22,#1a6b3c);" onclick="setColor('hijau',this)"></div>
+          <div class="color-opt" data-color="biru" style="background:linear-gradient(135deg,#1a237e,#283593);" onclick="setColor('biru',this)"></div>
+          <div class="color-opt" data-color="ungu" style="background:linear-gradient(135deg,#6a1b9a,#7b1fa2);" onclick="setColor('ungu',this)"></div>
+          <div class="color-opt" data-color="merah" style="background:linear-gradient(135deg,#b71c1c,#c62828);" onclick="setColor('merah',this)"></div>
+          <div class="color-opt" data-color="hitam" style="background:linear-gradient(135deg,#111,#333);" onclick="setColor('hitam',this)"></div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">🔡 Ukuran Huruf</div><div class="setting-desc">Ukuran teks di layar TV</div></div>
+        <div class="size-opts">
+          <button class="size-btn" data-size="kecil" onclick="setFontSize('kecil',this)">Kecil</button>
+          <button class="size-btn selected" data-size="sedang" onclick="setFontSize('sedang',this)">Sedang</button>
+          <button class="size-btn" data-size="besar" onclick="setFontSize('besar',this)">Besar</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">🔁 Pemisah Teks</div><div class="setting-desc">Simbol antara setiap kalimat</div></div>
+        <div style="display:flex;gap:6px;">
+          <button class="size-btn selected" data-sep=" | " onclick="setSep(' | ',this)">|</button>
+          <button class="size-btn" data-sep=" • " onclick="setSep(' • ',this)">•</button>
+          <button class="size-btn" data-sep=" ✦ " onclick="setSep(' ✦ ',this)">✦</button>
+          <button class="size-btn" data-sep=" — " onclick="setSep(' — ',this)">—</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">👁 Label "INFO"</div><div class="setting-desc">Badge di sisi kiri ticker</div></div>
+        <button class="toggle-sw on" id="toggle-label" onclick="toggleLabel(this)"></button>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">⏸ Jeda Ticker</div><div class="setting-desc">Hentikan sementara animasi</div></div>
+        <button class="toggle-sw" id="toggle-pause" onclick="togglePause(this)"></button>
+      </div>
+    </div>
+
+    <!-- TAB INFO MASJID -->
+    <div class="admin-body" id="body-masjid">
+      <div class="section-title">🕌 Identitas Masjid</div>
+      <div class="m-field"><label>Nama Masjid</label><input type="text" id="adm-nama"></div>
+      <div class="m-field"><label>Alamat</label><input type="text" id="adm-alamat"></div>
+      <div class="m-field"><label>Teks Badge Hari Besar (kosong = auto Ramadan countdown)</label><input type="text" id="adm-haribesar" placeholder="Contoh: Idul Fitri 1447 H — 5 Hari Lagi"></div>
+      <div class="m-field"><label>URL Foto Background</label><input type="text" id="adm-bg" placeholder="https://..."></div>
+      <div class="section-title">💳 Rekening Donasi</div>
+      <div class="m-grid">
+        <div class="m-field" style="margin:0"><label>No. Rekening BSI</label><input type="text" id="adm-bsi-no"></div>
+        <div class="m-field" style="margin:0"><label>Nama Pemilik BSI</label><input type="text" id="adm-bsi-nm"></div>
+        <div class="m-field" style="margin:0"><label>No. Rekening BTN</label><input type="text" id="adm-btn-no"></div>
+        <div class="m-field" style="margin:0"><label>Nama Pemilik BTN</label><input type="text" id="adm-btn-nm"></div>
+      </div>
+    </div>
+
+    <div class="admin-footer">
+      <div class="footer-info" id="footer-info">—</div>
+      <div class="footer-btns">
+        <button class="btn-secondary" onclick="resetTicker()">↩ Reset Ticker</button>
+        <button class="btn-secondary" onclick="closeAdmin()">Tutup</button>
+        <button class="btn-apply" onclick="applyAll()">✅ Terapkan &amp; Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="edit-modal" id="edit-modal">
+  <div class="edit-box">
+    <h3 id="edit-modal-title">✏️ Edit</h3>
+    <div id="edit-modal-body"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn-cancel" onclick="closeEdit()">Batal</button>
+      <button class="btn-save" onclick="saveEdit()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal-box">
+    <div class="modal-title">⚙️ Pengaturan Cepat</div>
+    <div class="modal-section">Identitas</div>
+    <div class="modal-field"><label>Nama Masjid</label><input type="text" id="set-nama"></div>
+    <div class="modal-field"><label>Teks Hari Besar</label><input type="text" id="set-haribesar"></div>
+    <div class="modal-field"><label>URL Background</label><input type="text" id="set-bg"></div>
+    <div class="modal-section">Jadwal Sholat</div>
+    <div class="modal-grid">
+      <div class="modal-field" style="margin:0"><label>Imsak</label><input type="time" id="t-imsak"></div>
+      <div class="modal-field" style="margin:0"><label>Subuh</label><input type="time" id="t-subuh"></div>
+      <div class="modal-field" style="margin:0"><label>Syuruq</label><input type="time" id="t-syuruq"></div>
+      <div class="modal-field" style="margin:0"><label>Dzuhur</label><input type="time" id="t-dzuhur"></div>
+      <div class="modal-field" style="margin:0"><label>Ashar</label><input type="time" id="t-ashar"></div>
+      <div class="modal-field" style="margin:0"><label>Maghrib</label><input type="time" id="t-maghrib"></div>
+      <div class="modal-field" style="margin:0"><label>Isya'</label><input type="time" id="t-isya"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeSettings()">Batal</button>
+      <button class="btn-save" onclick="saveQuick()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DEFAULT DATA
+// ═══════════════════════════════════════════════════
+const DEF_TICKERS=[{id:1,text:"Selamat datang di Masjid Al-Ikhlas",emoji:"🕌",active:true},{id:2,text:"Kajian Ahad pagi pukul 07.00 WIB bersama Ust. Abdul Hakim, Lc.",emoji:"📢",active:true},{id:3,text:"Donasi renovasi masjid masih dibuka — Jazakumullahu khairan",emoji:"💚",active:true},{id:4,text:"TPQ Al-Ikhlas menerima santri baru usia 5–15 tahun",emoji:"📖",active:true},{id:5,text:"Mari memakmurkan masjid dengan sholat berjamaah",emoji:"☪️",active:true},{id:6,text:"Ramadan 1447 H — Menghitung Hari",emoji:"🌙",active:true}];
+const DEF_HADIST=[{id:1,arabic:"إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ",text:"Sesungguhnya setiap amalan tergantung pada niatnya. Setiap orang akan mendapatkan apa yang ia niatkan.",source:"HR. Bukhari No. 1 & Muslim No. 1907",cat:"featured",active:true},{id:2,arabic:"الْمُسْلِمُ أَخُو الْمُسْلِمِ لَا يَظْلِمُهُ وَلَا يُسْلِمُهُ",text:"Seorang muslim adalah saudara bagi muslim lainnya. Ia tidak menzaliminya dan tidak membiarkannya dalam kesulitan.",source:"HR. Bukhari No. 2442",cat:"normal",active:true},{id:3,arabic:"مَنْ بَنَى مَسْجِداً لِلَّهِ بَنَى اللَّهُ لَهُ بَيْتاً فِي الْجَنَّةِ",text:"Barangsiapa membangun masjid karena Allah, niscaya Allah akan membangunkan untuknya sebuah rumah di surga.",source:"HR. Bukhari No. 450 & Muslim No. 533",cat:"featured",active:true},{id:4,arabic:"خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",text:"Sebaik-baik kalian adalah orang yang mempelajari Al-Qur'an dan mengajarkannya kepada orang lain.",source:"HR. Bukhari No. 5027",cat:"normal",active:true},{id:5,arabic:"لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ",text:"Tidak beriman salah seorang di antara kalian, sehingga ia mencintai saudaranya sebagaimana ia mencintai dirinya sendiri.",source:"HR. Bukhari No. 13 & Muslim No. 45",cat:"normal",active:true}];
+const COLORS={hijau:"linear-gradient(90deg,#0f3d22,#1a6b3c,#0f3d22)",biru:"linear-gradient(90deg,#1a237e,#283593,#1a237e)",ungu:"linear-gradient(90deg,#6a1b9a,#7b1fa2,#6a1b9a)",merah:"linear-gradient(90deg,#b71c1c,#c62828,#b71c1c)",hitam:"linear-gradient(90deg,#111,#333,#111)"};
+const FSIZES={kecil:"0.74rem",sedang:"0.85rem",besar:"1rem"};
+let cfg={nama:"Masjid Al-Ikhlas",alamat:"Jl. Masjid Raya No. 12, Pasarkemis, Kab. Tangerang",haribesar:"",bg:"",sholat:{imsak:"04:16",subuh:"04:26",syuruq:"05:50",dzuhur:"12:03",ashar:"15:03",maghrib:"17:58",isya:"18:59"},iqamah:{subuh:"04:36",dzuhur:"12:13",ashar:"15:13",maghrib:"18:03",isya:"19:05"},rekening:{bsiNo:"7123 4567 89",bsiNm:"Masjid Al-Ikhlas",btnNo:"00125-01-5678-9",btnNm:"Masjid Al-Ikhlas"},ticker:{items:[...DEF_TICKERS],color:"hijau",speed:50,fontSize:"sedang",sep:" | ",showLabel:true,paused:false,nextId:7},hadist:{items:[...DEF_HADIST],visible:true,rotateInterval:60,nextId:6},gps:{lat:null,lng:null,city:"",lastFetch:""}};
+try{const s=localStorage.getItem("masjid-v5");if(s)cfg=JSON.parse(s);}catch(e){}
+
+const pad=n=>String(n).padStart(2,"0");
+function t2m(t){const[h,m]=t.split(":").map(Number);return h*60+m;}
+function curMins(){const n=new Date();return n.getHours()*60+n.getMinutes();}
+function save(){try{localStorage.setItem("masjid-v5",JSON.stringify(cfg));}catch(e){}}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+// TOAST
+let _tt=null;
+function toast(msg,icon="✅"){const el=document.getElementById("toast");el.textContent=icon+" "+msg;el.classList.add("show");clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove("show"),3000);}
+
+// CLOCK
+function updateClock(){
+  const now=new Date();
+  document.getElementById("top-time").textContent=pad(now.getHours())+":"+pad(now.getMinutes());
+  document.getElementById("top-sec").textContent=pad(now.getSeconds());
+  const days=["Ahad","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const months=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  document.getElementById("masehi-date").textContent=days[now.getDay()]+", "+now.getDate()+" "+months[now.getMonth()]+" "+now.getFullYear();
+  try{document.getElementById("hijri-date").textContent=new Intl.DateTimeFormat("id-ID-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(now).replace(/\//g," ")+" H";}catch(e){}
+}
+
+function updateHaribesar(){
+  if(cfg.haribesar){document.getElementById("haribesar-text").textContent=cfg.haribesar;return;}
+  const diff=Math.ceil((new Date("2026-03-02")-new Date())/86400000);
+  document.getElementById("haribesar-text").textContent=diff>0?"🌙 Ramadan 1447 H — "+diff+" Hari Lagi":diff===0?"🌙 Selamat Puasa!":"🌙 Ramadan 1447 H";
+}
+
+// ═══════════════════════════════════════════════════
+// GPS + JADWAL SHOLAT API
+// ═══════════════════════════════════════════════════
+function setGPSStatus(state,msg){
+  const dot=document.getElementById("gps-dot"),text=document.getElementById("gps-text");
+  dot.className="gps-dot "+state;text.textContent=msg;
+}
+
+async function fetchJadwalGPS(){
+  setGPSStatus("loading","Mendeteksi GPS...");
+  document.getElementById("gps-loc-badge").textContent="📍 Mendeteksi...";
+  const btn=document.getElementById("btn-gps-fetch");
+  if(btn){btn.disabled=true;btn.textContent="⏳ Mengambil...";}
+  const setStatus=(cls,msg)=>{const el=document.getElementById("jadwal-api-status");if(el){el.className="jadwal-status "+cls;el.textContent=msg;}};
+  setStatus("loading","⏳ Mendeteksi lokasi GPS...");
+  try{
+    const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:12000,enableHighAccuracy:true}));
+    const lat=pos.coords.latitude.toFixed(5),lng=pos.coords.longitude.toFixed(5);
+    cfg.gps.lat=lat;cfg.gps.lng=lng;
+    const ci=document.getElementById("gps-coord-info");if(ci)ci.textContent="Koordinat: "+lat+", "+lng;
+    setGPSStatus("loading","Mengambil jadwal...");
+    setStatus("loading","⏳ Menghubungi API Kemenag...");
+    // API MyQuran (jadwal sholat berdasarkan koordinat, sesuai KEMENAG)
+    const now=new Date();
+    const y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0");
+    // Coba API MyQuran (sumber data Kemenag RI)
+    let j=null;
+    try{
+      const url1="https://api.myquran.com/v2/sholat/jadwal/"+lat+"/"+lng+"/"+y+"/"+m+"/"+d;
+      const r1=await fetch(url1,{signal:AbortSignal.timeout(8000)});
+      if(r1.ok){const d1=await r1.json();j=d1.data?.jadwal||d1.jadwal||null;}
+    }catch(e1){}
+    // Fallback: AlAdhan API (ISNA / MWL method sesuai lokasi Indonesia)
+    if(!j){
+      try{
+        const url2="https://api.aladhan.com/v1/timings/"+y+"-"+m+"-"+d+"?latitude="+lat+"&longitude="+lng+"&method=20";
+        const r2=await fetch(url2,{signal:AbortSignal.timeout(8000)});
+        if(r2.ok){const d2=await r2.json();const t=d2.data?.timings;
+          if(t)j={imsak:t.Imsak,subuh:t.Fajr,terbit:t.Sunrise,dzuhur:t.Dhuhr,ashar:t.Asr,maghrib:t.Maghrib,isya:t.Isha};}
+      }catch(e2){}
+    }
+    if(!j)throw new Error("Semua API tidak merespons");
+    const map={imsak:j.imsak,subuh:j.subuh,syuruq:j.terbit||j.syuruq||j.Sunrise,dzuhur:j.dzuhur,ashar:j.ashar,maghrib:j.maghrib,isya:j.isya};
+    let updated=0;
+    for(const[k,v]of Object.entries(map)){
+      if(v){const clean=String(v).slice(0,5);cfg.sholat[k]=clean;const el=document.getElementById("adm-"+k);if(el)el.value=clean;updated++;}
+    }
+    // Reverse geocode untuk nama kota
+    try{
+      const rg=await fetch("https://nominatim.openstreetmap.org/reverse?lat="+lat+"&lon="+lng+"&format=json");
+      const rgd=await rg.json();
+      const city=rgd.address?.city||rgd.address?.town||rgd.address?.regency||rgd.address?.county||"";
+      const prov=rgd.address?.state||"";
+      if(city){cfg.gps.city=city+(prov?" - "+prov:"");document.getElementById("gps-loc-badge").textContent="📍 "+cfg.gps.city;}
+    }catch(e){document.getElementById("gps-loc-badge").textContent="📍 "+lat+", "+lng;}
+    cfg.gps.lastFetch=new Date().toLocaleString("id-ID");
+    save();applyConfig();
+    setGPSStatus("ok","📍 "+cfg.gps.city||"GPS OK");
+    setStatus("ok","✅ Jadwal berhasil diambil dari API Kemenag — "+cfg.gps.lastFetch);
+    toast("Jadwal sholat diperbarui dari Kemenag GPS! ("+updated+" waktu)","📡");
+  }catch(err){
+    const msg=err.code===1?"Izin GPS ditolak":err.code===3?"GPS timeout":err.message||"Error";
+    setGPSStatus("err","GPS: "+msg);
+    setStatus("err","❌ Gagal: "+msg+". Atur manual di bawah.");
+    toast("GPS/API gagal: "+msg,"⚠️");
+    document.getElementById("gps-loc-badge").textContent="📍 GPS tidak tersedia";
+  }finally{if(btn){btn.disabled=false;btn.textContent="📍 Deteksi GPS & Ambil Jadwal";}}
+}
+
+function openManualCityModal(){
+  const city=prompt("Masukkan nama kota (contoh: Jakarta, Bandung, Surabaya):");
+  if(!city)return;
+  fetchJadwalByCity(city.trim());
+}
+
+async function fetchJadwalByCity(cityName){
+  const btn=document.getElementById("btn-gps-fetch");
+  const setStatus=(cls,msg)=>{const el=document.getElementById("jadwal-api-status");if(el){el.className="jadwal-status "+cls;el.textContent=msg;}};
+  setStatus("loading","⏳ Mencari kota "+cityName+"...");
+  try{
+    // Geocode kota dulu
+    const gc=await fetch("https://nominatim.openstreetmap.org/search?q="+encodeURIComponent(cityName+", Indonesia")+"&format=json&limit=1");
+    const gcd=await gc.json();
+    if(!gcd.length)throw new Error("Kota tidak ditemukan");
+    const lat=parseFloat(gcd[0].lat).toFixed(5),lng=parseFloat(gcd[0].lon).toFixed(5);
+    cfg.gps.lat=lat;cfg.gps.lng=lng;
+    const ci=document.getElementById("gps-coord-info");if(ci)ci.textContent=cityName+" — Koordinat: "+lat+", "+lng;
+    setStatus("loading","⏳ Mengambil jadwal untuk "+cityName+"...");
+    const now=new Date();
+    const y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0");
+    let jc=null;
+    try{const u1="https://api.myquran.com/v2/sholat/jadwal/"+lat+"/"+lng+"/"+y+"/"+m+"/"+d;const r1=await fetch(u1,{signal:AbortSignal.timeout(8000)});if(r1.ok){const d1=await r1.json();jc=d1.data?.jadwal||d1.jadwal||null;}}catch(e){}
+    if(!jc){try{const u2="https://api.aladhan.com/v1/timings/"+y+"-"+m+"-"+d+"?latitude="+lat+"&longitude="+lng+"&method=20";const r2=await fetch(u2,{signal:AbortSignal.timeout(8000)});if(r2.ok){const d2=await r2.json();const t=d2.data?.timings;if(t)jc={imsak:t.Imsak,subuh:t.Fajr,terbit:t.Sunrise,dzuhur:t.Dhuhr,ashar:t.Asr,maghrib:t.Maghrib,isya:t.Isha};}}catch(e){}}
+    if(!jc)throw new Error("API tidak merespons");
+    const map={imsak:jc.imsak,subuh:jc.subuh,syuruq:jc.terbit||jc.syuruq,dzuhur:jc.dzuhur,ashar:jc.ashar,maghrib:jc.maghrib,isya:jc.isya};
+    let updated=0;
+    for(const[k,v]of Object.entries(map)){if(v){const clean=String(v).slice(0,5);cfg.sholat[k]=clean;const el=document.getElementById("adm-"+k);if(el)el.value=clean;updated++;}}
+    cfg.gps.city=cityName;cfg.gps.lastFetch=new Date().toLocaleString("id-ID");
+    document.getElementById("gps-loc-badge").textContent="📍 "+cityName;
+    setGPSStatus("ok","📍 "+cityName);
+    save();applyConfig();
+    setStatus("ok","✅ Jadwal "+cityName+" berhasil — "+cfg.gps.lastFetch);
+    toast("Jadwal sholat "+cityName+" diperbarui!","📡");
+  }catch(err){
+    setStatus("err","❌ Gagal: "+err.message);
+    toast("Gagal ambil jadwal: "+err.message,"⚠️");
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// TICKER
+// ═══════════════════════════════════════════════════
+function buildTickerText(){const a=cfg.ticker.items.filter(i=>i.active);if(!a.length)return"<span>—</span>";return"<span>"+a.map(i=>(i.emoji?i.emoji+" ":"")+esc(i.text)).join(" "+cfg.ticker.sep+" ")+"</span>";}
+function applyTicker(){
+  const t=cfg.ticker,strip=document.getElementById("ticker-strip"),track=document.getElementById("ticker-track"),label=strip.querySelector(".ticker-label");
+  strip.style.background=COLORS[t.color]||COLORS.hijau;
+  track.style.fontSize=FSIZES[t.fontSize]||"0.85rem";
+  track.style.animationDuration=Math.round(80-(t.speed-20))+"s";
+  track.style.animationPlayState=t.paused?"paused":"running";
+  if(label)label.style.display=t.showLabel?"flex":"none";
+  track.innerHTML=buildTickerText();
+}
+
+// ═══════════════════════════════════════════════════
+// HADIST SLIDESHOW ENGINE
+// ═══════════════════════════════════════════════════
+let hIdx=0,hTimer=null,hProgTimer=null,hProgStart=null,hProgRAF=null;
+
+function getAH(){return cfg.hadist.items.filter(i=>i.active);}
+
+function renderHadistSlides(){
+  const wrapper=document.getElementById("hadist-wrapper");
+  if(!cfg.hadist.visible){wrapper.classList.remove("visible");wrapper.innerHTML="";return;}
+  const active=getAH();
+  if(!active.length){wrapper.classList.remove("visible");wrapper.innerHTML="";return;}
+  wrapper.classList.add("visible");
+  if(hIdx>=active.length)hIdx=0;
+  const item=active[hIdx];
+  wrapper.innerHTML=`<div class="hadist-slides-inner"><div class="hadist-card">
+    <div class="h-ornament">☪️</div>
+    ${item.arabic?`<div class="h-arabic-slide">${esc(item.arabic)}</div>`:""}
+    <div class="h-text-slide">${esc(item.text)}</div>
+    <div class="h-source-slide">${esc(item.source||"")}</div>
+    <div class="hadist-nav-bar">
+      <div class="h-progress-dots">${active.map((_,i)=>`<div class="h-pdot${i===hIdx?" on":""}"></div>`).join("")}</div>
+      <div class="h-timer-bar"><div class="h-timer-fill" id="h-fill"></div></div>
+      <div class="h-hint">${active.length>1?"▶ klik ganti":""}</div>
+    </div>
+  </div></div>`;
+  startHadistTimer();
+}
+
+function startHadistTimer(){
+  clearTimeout(hTimer);cancelAnimationFrame(hProgRAF);
+  const fill=document.getElementById("h-fill");
+  const sec=parseInt(cfg.hadist.rotateInterval)||0;
+  if(!fill||sec<=0)return;
+  const dur=sec*1000;
+  hProgStart=performance.now();
+  function anim(ts){const p=Math.min(100,((ts-hProgStart)/dur)*100);if(fill)fill.style.width=p+"%";if(p<100)hProgRAF=requestAnimationFrame(anim);}
+  hProgRAF=requestAnimationFrame(anim);
+  hTimer=setTimeout(()=>{nextHadist();},dur);
+}
+
+function nextHadist(){
+  const a=getAH();if(!a.length)return;
+  hIdx=(hIdx+1)%a.length;
+  renderHadistSlides();
+}
+
+function schedHadist(){clearTimeout(hTimer);cancelAnimationFrame(hProgRAF);renderHadistSlides();}
+
+// ═══════════════════════════════════════════════════
+// SHOLAT
+// ═══════════════════════════════════════════════════
+function getItems(){const s=cfg.sholat,iq=cfg.iqamah;return[{label:"Imsak",waktu:s.imsak,berjamaah:false,iqamah:null},{label:"Shubuh",waktu:s.subuh,berjamaah:true,iqamah:iq.subuh},{label:"Syuruq",waktu:s.syuruq,berjamaah:false,iqamah:null},{label:"Dzuhur",waktu:s.dzuhur,berjamaah:true,iqamah:iq.dzuhur},{label:"Ashar",waktu:s.ashar,berjamaah:true,iqamah:iq.ashar},{label:"Maghrib",waktu:s.maghrib,berjamaah:true,iqamah:iq.maghrib},{label:"Isya'",waktu:s.isya,berjamaah:true,iqamah:iq.isya}];}
+function getAI(items){const c=curMins();for(let i=0;i<items.length;i++){if(!items[i].berjamaah)continue;if(c<=t2m(items[i].waktu))return i;}return 1;}
+function getCD(nm){const now=new Date(),c=curMins();let d=(nm-c)*60-now.getSeconds();if(d<0)d+=86400;return{h:Math.floor(d/3600),m:Math.floor((d%3600)/60),s:d%60};}
+function renderJadwal(){const items=getItems(),ai=getAI(items),c=curMins(),cd=getCD(t2m(items[ai].waktu)),cs=pad(cd.h)+":"+pad(cd.m)+":"+pad(cd.s);document.getElementById("next-name").textContent=items[ai].label;document.getElementById("countdown-main").textContent=cs;document.getElementById("jadwal-row").innerHTML=items.map((item,i)=>{const wm=t2m(item.waktu),passed=c>wm+30&&i!==ai,isActive=i===ai;const sep=(i<items.length-1&&!isActive)?'<div class="sep-orn"><div class="sep-line top"></div><div class="sep-diamond"></div><div class="sep-line"></div></div>':"";return'<div class="sholat-item'+(isActive?" active":"")+(passed?" passed":"")+'"><div class="sholat-name">'+item.label+'</div><div class="sholat-time">'+item.waktu+"</div>"+(isActive?'<div class="sholat-countdown">-'+cs+"</div>":"")+(isActive&&item.iqamah?'<div class="sholat-iqamah">Iqamah '+item.iqamah+"</div>":"")+sep+"</div>";}).join("");}
+function renderSpotlight(){const items=getItems(),ai=getAI(items),c=curMins(),active=items[ai],cd=getCD(t2m(active.waktu)),cs="-"+pad(cd.h)+":"+pad(cd.m)+":"+pad(cd.s),others=items.filter((_,i)=>i!==ai);document.getElementById("slide-spotlight").innerHTML='<div class="spotlight-main"><div class="spot-label">⏰ Waktu Sholat Berikutnya</div><div class="spot-name">'+active.label+'</div><div class="spot-time">'+active.waktu+'</div><div class="spot-countdown">'+cs+(active.iqamah?" | Iqamah "+active.iqamah:"")+'</div></div><div class="spotlight-others">'+others.map(it=>{const p=c>t2m(it.waktu)+30;return'<div class="spot-other-item'+(p?" passed":"")+'"><div class="spot-o-name">'+it.label+'</div><div class="spot-o-time">'+it.waktu+'</div>'+(it.iqamah?'<div class="spot-o-iqamah">Iqamah '+it.iqamah+"</div>":"")+"</div>";}).join("")+"</div>";}
+
+// ═══════════════════════════════════════════════════
+// SLIDESHOW (bottom)
+// ═══════════════════════════════════════════════════
+let curSlide=0,sTimer=null,sRAF=null,sStart=null;
+const TOTAL=3,DUR=8000;
+function goToSlide(idx,restart=true){curSlide=(idx+TOTAL)%TOTAL;document.getElementById("slides-wrapper").style.transform="translateX(-"+curSlide*100+"%)";for(let i=0;i<TOTAL;i++)document.getElementById("dot-"+i).classList.toggle("active",i===curSlide);if(restart)restartProg();}
+function restartProg(){clearTimeout(sTimer);cancelAnimationFrame(sRAF);const bar=document.getElementById("slide-progress");bar.style.transition="none";bar.style.width="0%";void bar.offsetWidth;sStart=performance.now();function a(ts){const p=Math.min(100,((ts-sStart)/DUR)*100);bar.style.width=p+"%";if(p<100)sRAF=requestAnimationFrame(a);}sRAF=requestAnimationFrame(a);sTimer=setTimeout(()=>goToSlide(curSlide+1,true),DUR);}
+
+// ═══════════════════════════════════════════════════
+// APPLY CONFIG
+// ═══════════════════════════════════════════════════
+function applyConfig(){
+  document.getElementById("nama-masjid").textContent=cfg.nama;
+  document.getElementById("alamat-masjid").textContent=cfg.alamat;
+  if(cfg.bg)document.getElementById("mosque-bg").style.backgroundImage="url('"+cfg.bg+"')";
+  document.getElementById("rek-bsi-no").textContent=cfg.rekening.bsiNo;
+  document.getElementById("rek-bsi-nm").textContent=cfg.rekening.bsiNm;
+  document.getElementById("rek-btn-no").textContent=cfg.rekening.btnNo;
+  document.getElementById("rek-btn-nm").textContent=cfg.rekening.btnNm;
+  applyTicker();schedHadist();
+  if(cfg.gps.city)document.getElementById("gps-loc-badge").textContent="📍 "+cfg.gps.city;
+}
+
+// QR
+function loadQR(input,imgId,phId){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{const img=document.getElementById(imgId),ph=document.getElementById(phId);img.src=e.target.result;img.classList.add("loaded");if(ph)ph.style.display="none";try{localStorage.setItem("qr-"+imgId,e.target.result);}catch(ex){}};reader.readAsDataURL(file);}
+function loadSavedQRs(){["qr-img-1","qr-img-2","qr-img-3"].forEach(id=>{try{const s=localStorage.getItem("qr-"+id);if(s){const img=document.getElementById(id),ph=document.getElementById(id.replace("img","ph"));img.src=s;img.classList.add("loaded");if(ph)ph.style.display="none";}}catch(e){}});}
+
+// ═══════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════
+let selEmoji=null,editType=null,editIdx=null;
+const TABS=["ticker","hadist","jadwal","tickersetting","masjid"];
+function openAdmin(tab){syncAdminFields();renderTickerList();renderHadistList();updateFooterInfo();switchTab(tab||"ticker");document.getElementById("admin-overlay").classList.add("show");}
+function closeAdmin(){document.getElementById("admin-overlay").classList.remove("show");}
+function applyAll(){saveMasjidFields();saveJadwalFields();applyConfig();updateHaribesar();save();closeAdmin();toast("Semua perubahan diterapkan!");}
+function switchTab(tab){TABS.forEach(t=>{document.getElementById("body-"+t).classList.toggle("active-tab",t===tab);document.getElementById("tab-"+t).classList.toggle("active",t===tab);});if(tab==="tickersetting")syncTickerUI();if(tab==="hadist"){document.getElementById("hadist-visible-toggle").checked=cfg.hadist.visible;document.getElementById("hadist-rotate").value=cfg.hadist.rotateInterval||60;}if(tab==="jadwal")syncJadwalFields();}
+function updateFooterInfo(){const ta=cfg.ticker.items.filter(i=>i.active).length,ha=cfg.hadist.items.filter(i=>i.active).length;document.getElementById("footer-info").textContent="📢 "+ta+" teks  |  📖 "+ha+" hadist"+(cfg.gps.lastFetch?"  |  📡 "+cfg.gps.lastFetch:"");}
+
+// ticker list
+function renderTickerList(){const items=cfg.ticker.items;if(!items.length){document.getElementById("ticker-list").innerHTML='<div style="text-align:center;color:#bbb;padding:18px;">Belum ada teks.</div>';return;}document.getElementById("ticker-list").innerHTML=items.map((item,i)=>'<div class="ticker-item'+(item.active?"":" inactive")+'" draggable="true" ondragstart="dS(event,'+i+',\'t\')" ondragover="ev(event)" ondrop="dD(event,'+i+',\'t\')"><span class="ti-drag">⠿</span><button class="ti-toggle'+(item.active?" on":"")+'" onclick="toggleT('+i+')"></button><div class="ti-text">'+(item.emoji?'<span class="ti-emoji">'+item.emoji+"</span>":"")+esc(item.text)+'</div><div class="ti-actions"><button class="ti-btn edit" onclick="openEdit(\'t\','+i+')">✏️</button><button class="ti-btn del" onclick="delT('+i+')">🗑</button></div></div>').join("");updateFooterInfo();}
+function toggleT(i){cfg.ticker.items[i].active=!cfg.ticker.items[i].active;renderTickerList();applyTicker();save();}
+function delT(i){if(!confirm("Hapus teks ini?"))return;cfg.ticker.items.splice(i,1);renderTickerList();applyTicker();save();toast("Teks dihapus","🗑️");}
+function pickEmoji(btn,emoji){selEmoji=emoji;document.querySelectorAll("#ticker-emoji-bar .emoji-btn").forEach(b=>b.classList.toggle("selected",b===btn&&!!emoji));}
+function addTickerItem(){const txt=document.getElementById("new-ticker-text").value.trim();if(!txt){document.getElementById("new-ticker-text").focus();return;}cfg.ticker.items.push({id:cfg.ticker.nextId++,text:txt,emoji:selEmoji||null,active:true});document.getElementById("new-ticker-text").value="";selEmoji=null;document.querySelectorAll("#ticker-emoji-bar .emoji-btn").forEach(b=>b.classList.remove("selected"));renderTickerList();applyTicker();save();toast("Teks ditambahkan!","📢");}
+
+// hadist list
+function renderHadistList(){const items=cfg.hadist.items;if(!items.length){document.getElementById("hadist-list").innerHTML='<div style="text-align:center;color:#bbb;padding:18px;">Belum ada hadist.</div>';return;}document.getElementById("hadist-list").innerHTML=items.map((item,i)=>'<div class="hadist-item'+(item.active?"":" inactive")+'" draggable="true" ondragstart="dS(event,'+i+',\'h\')" ondragover="ev(event)" ondrop="dD(event,'+i+',\'h\')"><div class="h-header"><span class="h-badge '+(item.cat==="featured"?"featured":"normal")+'">'+(item.cat==="featured"?"⭐ Unggulan":"Reguler")+'</span><div class="h-source">'+esc(item.source||"")+'</div><button class="h-toggle'+(item.active?" on":"")+'" onclick="toggleH('+i+')"></button></div>'+(item.arabic?'<div class="h-arabic-adm">'+esc(item.arabic)+'</div>':'')+'<div class="h-text-adm">'+esc(item.text)+'</div><div class="h-actions"><button class="ti-btn edit" onclick="openEdit(\'h\','+i+')" style="width:auto;padding:4px 10px;">✏️ Edit</button><button class="ti-btn del" onclick="delH('+i+')" style="width:auto;padding:4px 10px;">🗑 Hapus</button></div></div>').join("");updateFooterInfo();}
+function toggleH(i){cfg.hadist.items[i].active=!cfg.hadist.items[i].active;renderHadistList();schedHadist();save();}
+function delH(i){if(!confirm("Hapus hadist ini?"))return;cfg.hadist.items.splice(i,1);if(hIdx>=cfg.hadist.items.length)hIdx=0;renderHadistList();schedHadist();save();toast("Hadist dihapus","🗑️");}
+function addHadistItem(){const text=document.getElementById("new-h-text").value.trim();if(!text){document.getElementById("new-h-text").focus();return;}cfg.hadist.items.push({id:cfg.hadist.nextId++,arabic:document.getElementById("new-h-arabic").value.trim(),text,source:document.getElementById("new-h-source").value.trim(),cat:document.getElementById("new-h-cat").value,active:true});document.getElementById("new-h-arabic").value="";document.getElementById("new-h-text").value="";document.getElementById("new-h-source").value="";renderHadistList();schedHadist();save();toast("Hadist ditambahkan!","📖");}
+function toggleHadistPanel(cb){cfg.hadist.visible=cb.checked;schedHadist();save();}
+function setHadistRotate(v){cfg.hadist.rotateInterval=parseInt(v);schedHadist();save();}
+
+// jadwal fields
+function syncJadwalFields(){["imsak","subuh","syuruq","dzuhur","ashar","maghrib","isya"].forEach(k=>{const el=document.getElementById("adm-"+k);if(el)el.value=cfg.sholat[k]||"";});["subuh","dzuhur","ashar","maghrib","isya"].forEach(k=>{const el=document.getElementById("adm-iq-"+k);if(el)el.value=cfg.iqamah[k]||"";});const st=document.getElementById("jadwal-api-status");if(st&&cfg.gps.lastFetch){st.className="jadwal-status ok";st.textContent="✅ Terakhir diperbarui: "+cfg.gps.lastFetch+(cfg.gps.city?" ("+cfg.gps.city+")":"");}const ci=document.getElementById("gps-coord-info");if(ci&&cfg.gps.lat)ci.textContent="Koordinat: "+cfg.gps.lat+", "+cfg.gps.lng;}
+function saveJadwalFields(){["imsak","subuh","syuruq","dzuhur","ashar","maghrib","isya"].forEach(k=>{const el=document.getElementById("adm-"+k);if(el&&el.value)cfg.sholat[k]=el.value;});["subuh","dzuhur","ashar","maghrib","isya"].forEach(k=>{const el=document.getElementById("adm-iq-"+k);if(el&&el.value)cfg.iqamah[k]=el.value;});}
+
+// edit modal
+let _editE=null;
+function openEdit(type,i){editType=type;editIdx=i;const modal=document.getElementById("edit-modal");if(type==="t"){const item=cfg.ticker.items[i];document.getElementById("edit-modal-title").textContent="✏️ Edit Running Text";document.getElementById("edit-modal-body").innerHTML='<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;" id="edit-emoji-bar">'+["🕌","📢","💚","📖","☪️","🌙","⭐","🤲","📅","🎉","🏗","💡"].map(e=>'<button class="emoji-btn'+(item.emoji===e?" selected":"")+'" onclick="pEE(\''+e+'\')">'+(e)+"</button>").join("")+'<button class="emoji-btn" onclick="pEE(null)" style="font-size:0.6rem;color:#ccc;">✕</button></div><textarea class="add-input" id="edit-field" rows="3" style="width:100%;">'+esc(item.text)+"</textarea>";}else{const item=cfg.hadist.items[i];document.getElementById("edit-modal-title").textContent="✏️ Edit Hadist";document.getElementById("edit-modal-body").innerHTML='<label class="hf-label">Teks Arab</label><textarea class="hf-textarea" id="edit-arabic" rows="2">'+esc(item.arabic||"")+'</textarea><label class="hf-label">Terjemahan *</label><textarea class="hf-input" id="edit-field" rows="4" style="width:100%;resize:vertical;font-family:Nunito,sans-serif;">'+esc(item.text)+'</textarea><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"><div><label class="hf-label">Sumber</label><input type="text" class="hf-input" id="edit-source" value="'+esc(item.source||"")+'"></div><div><label class="hf-label">Kategori</label><select class="hf-input" id="edit-cat" style="font-family:Nunito,sans-serif;font-weight:600;"><option value="normal"'+(item.cat==="normal"?" selected":"")+'>Reguler</option><option value="featured"'+(item.cat==="featured"?" selected":"")+'>Unggulan ⭐</option></select></div></div>';}modal.classList.add("show");}
+function pEE(e){_editE=e;document.querySelectorAll("#edit-emoji-bar .emoji-btn").forEach(b=>b.classList.toggle("selected",!!e&&b.textContent===e));}
+function closeEdit(){document.getElementById("edit-modal").classList.remove("show");_editE=null;}
+function saveEdit(){const val=document.getElementById("edit-field").value.trim();if(!val)return;if(editType==="t"){cfg.ticker.items[editIdx].text=val;if(_editE!==null)cfg.ticker.items[editIdx].emoji=_editE;renderTickerList();applyTicker();toast("Teks diperbarui!","✏️");}else{cfg.hadist.items[editIdx].text=val;cfg.hadist.items[editIdx].arabic=document.getElementById("edit-arabic").value.trim();cfg.hadist.items[editIdx].source=document.getElementById("edit-source").value.trim();cfg.hadist.items[editIdx].cat=document.getElementById("edit-cat").value;renderHadistList();schedHadist();toast("Hadist diperbarui!","📖");}save();closeEdit();}
+
+// drag drop
+let dI=null,dT=null;
+function ev(e){e.preventDefault();}
+function dS(e,i,t){dI=i;dT=t;e.dataTransfer.effectAllowed="move";}
+function dD(e,i,t){e.preventDefault();if(dI===null||dI===i||dT!==t)return;const arr=t==="t"?cfg.ticker.items:cfg.hadist.items;arr.splice(i,0,arr.splice(dI,1)[0]);dI=null;if(t==="t"){renderTickerList();applyTicker();}else{renderHadistList();schedHadist();}save();}
+
+// ticker settings
+function syncTickerUI(){const t=cfg.ticker;document.getElementById("ticker-speed").value=t.speed;document.getElementById("speed-label").textContent=t.speed;document.querySelectorAll(".color-opt").forEach(el=>el.classList.toggle("selected",el.getAttribute("data-color")===t.color));document.querySelectorAll(".size-btn[data-size]").forEach(el=>el.classList.toggle("selected",el.getAttribute("data-size")===t.fontSize));document.querySelectorAll(".size-btn[data-sep]").forEach(el=>el.classList.toggle("selected",el.getAttribute("data-sep")===t.sep));document.getElementById("toggle-label").classList.toggle("on",t.showLabel);document.getElementById("toggle-pause").classList.toggle("on",t.paused);}
+function setSpeed(v){cfg.ticker.speed=parseInt(v);document.getElementById("speed-label").textContent=v;applyTicker();save();}
+function setColor(c,el){cfg.ticker.color=c;document.querySelectorAll(".color-opt").forEach(e=>e.classList.remove("selected"));el.classList.add("selected");applyTicker();save();}
+function setFontSize(s,el){cfg.ticker.fontSize=s;document.querySelectorAll(".size-btn[data-size]").forEach(e=>e.classList.remove("selected"));el.classList.add("selected");applyTicker();save();}
+function setSep(s,el){cfg.ticker.sep=s;document.querySelectorAll(".size-btn[data-sep]").forEach(e=>e.classList.remove("selected"));el.classList.add("selected");applyTicker();save();}
+function toggleLabel(btn){cfg.ticker.showLabel=!cfg.ticker.showLabel;btn.classList.toggle("on",cfg.ticker.showLabel);applyTicker();save();}
+function togglePause(btn){cfg.ticker.paused=!cfg.ticker.paused;btn.classList.toggle("on",cfg.ticker.paused);applyTicker();save();}
+
+// masjid fields
+function syncAdminFields(){document.getElementById("adm-nama").value=cfg.nama;document.getElementById("adm-alamat").value=cfg.alamat;document.getElementById("adm-haribesar").value=cfg.haribesar||"";document.getElementById("adm-bg").value=cfg.bg||"";document.getElementById("adm-bsi-no").value=cfg.rekening.bsiNo;document.getElementById("adm-bsi-nm").value=cfg.rekening.bsiNm;document.getElementById("adm-btn-no").value=cfg.rekening.btnNo;document.getElementById("adm-btn-nm").value=cfg.rekening.btnNm;}
+function saveMasjidFields(){cfg.nama=document.getElementById("adm-nama").value||cfg.nama;cfg.alamat=document.getElementById("adm-alamat").value||cfg.alamat;cfg.haribesar=document.getElementById("adm-haribesar").value;cfg.bg=document.getElementById("adm-bg").value;cfg.rekening={bsiNo:document.getElementById("adm-bsi-no").value,bsiNm:document.getElementById("adm-bsi-nm").value,btnNo:document.getElementById("adm-btn-no").value,btnNm:document.getElementById("adm-btn-nm").value};}
+function resetTicker(){if(!confirm("Reset running text ke default?"))return;cfg.ticker.items=[...DEF_TICKERS.map(i=>({...i}))];cfg.ticker.nextId=DEF_TICKERS.length+1;renderTickerList();applyTicker();save();toast("Reset ke default","↩");}
+
+// quick settings
+function openSettingsModal(){document.getElementById("set-nama").value=cfg.nama;document.getElementById("set-haribesar").value=cfg.haribesar||"";document.getElementById("set-bg").value=cfg.bg||"";["imsak","subuh","syuruq","dzuhur","ashar","maghrib","isya"].forEach(k=>document.getElementById("t-"+k).value=cfg.sholat[k]);document.getElementById("settings-modal").classList.add("show");}
+function closeSettings(){document.getElementById("settings-modal").classList.remove("show");}
+function saveQuick(){cfg.nama=document.getElementById("set-nama").value||cfg.nama;cfg.haribesar=document.getElementById("set-haribesar").value;cfg.bg=document.getElementById("set-bg").value;["imsak","subuh","syuruq","dzuhur","ashar","maghrib","isya"].forEach(k=>cfg.sholat[k]=document.getElementById("t-"+k).value);save();applyConfig();updateHaribesar();closeSettings();toast("Tersimpan!");}
+
+// click outside to close
+document.getElementById("settings-modal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeSettings();});
+document.getElementById("admin-overlay").addEventListener("click",e=>{if(e.target===e.currentTarget)closeAdmin();});
+document.getElementById("edit-modal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeEdit();});
+// hadist click to next
+document.getElementById("hadist-wrapper").addEventListener("click",e=>{if(!document.getElementById("admin-overlay").classList.contains("show"))nextHadist();});
+
+// TICK
+function tick(){updateClock();renderJadwal();renderSpotlight();}
+
+// INIT
+applyConfig();updateHaribesar();loadSavedQRs();tick();goToSlide(0,true);
+setInterval(tick,1000);setInterval(updateHaribesar,60000);
+
+// Auto fetch GPS on load
+if(cfg.gps.lat&&cfg.gps.lastFetch){
+  // Sudah punya data, tampilkan; refresh jadwal tiap hari baru
+  setGPSStatus("ok","📍 "+(cfg.gps.city||cfg.gps.lat));
+  document.getElementById("gps-loc-badge").textContent="📍 "+(cfg.gps.city||cfg.gps.lat);
+  // Cek apakah fetch terakhir hari ini
+  const todayStr=new Date().toLocaleDateString("id-ID");
+  const lastStr=cfg.gps.lastFetch||"";
+  if(!lastStr.includes(todayStr)){
+    // Hari baru, refresh otomatis diam-diam
+    setTimeout(()=>fetchJadwalGPS(),2000);
+  }
+}else{
+  setGPSStatus("loading","Mendeteksi GPS...");
+  setTimeout(()=>fetchJadwalGPS(),1800);
+}
+
+// Keyboard
+document.addEventListener("keydown",e=>{const ao=document.getElementById("admin-overlay").classList.contains("show"),so=document.getElementById("settings-modal").classList.contains("show");if(e.key==="Escape"){closeAdmin();closeSettings();closeEdit();return;}if(!ao&&!so){if(e.key==="f"||e.key==="F11"){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();}if(e.key==="ArrowRight")goToSlide(curSlide+1,true);if(e.key==="ArrowLeft")goToSlide(curSlide-1,true);if(e.key==="ArrowUp")nextHadist();}});
+</script>
+</body>
+</html>
